@@ -32,22 +32,24 @@ import (
 	"net/netip"
 	"syscall"
 	"unsafe"
+
+	"github.com/vnxme/hybrid/internal/sockopt"
 )
 
 // Enable enables packet info on a socket for IPv4 unless v6Only is set, and for IPv6 unless v4Only is set.
 // For a dual-stack socket, i.e. with neither set, it fails only if it fails for both IP versions,
 // reporting both errors. It fails if both are set, as no IP version would be left.
-func Enable(c syscall.RawConn, v4Only, v6Only bool) error {
+func Enable(raw syscall.RawConn, v4Only, v6Only bool) error {
 	if v4Only && v6Only {
 		return errors.New("hybrid: packet info for neither IP version")
 	}
 
 	var err4, err6 error
 	if !v6Only {
-		err4 = enable4(c)
+		err4 = enable4(raw)
 	}
 	if !v4Only {
-		err6 = rawConnEnableSockOpt(c, cMsgIPv6PacketInfoLevel, cMsgIPv6PacketInfoOpt)
+		err6 = sockopt.Set(raw, cMsgIPv6PacketInfoLevel, cMsgIPv6PacketInfoOpt, 1)
 	}
 
 	switch {
@@ -59,6 +61,12 @@ func Enable(c syscall.RawConn, v4Only, v6Only bool) error {
 		return errors.Join(err4, err6)
 	}
 	return nil
+}
+
+// IsV6Only reports whether the IPV6_V6ONLY socket option is enabled.
+func IsV6Only(raw syscall.RawConn) (bool, error) {
+	v, err := sockopt.Get(raw, cMsgIPv6PacketInfoLevel, cMsgIPv6OnlyOpt)
+	return v != 0, err
 }
 
 // Marshal writes a packet info control message for sending from src through the interface idx into oob,

@@ -16,11 +16,7 @@
 
 package pktinfo
 
-import (
-	"syscall"
-
-	"golang.org/x/sys/unix"
-)
+import "golang.org/x/sys/unix"
 
 type cMsgHeader = unix.Cmsghdr
 
@@ -28,6 +24,7 @@ const (
 	cMsgIPv6PacketInfoLevel = unix.IPPROTO_IPV6
 	cMsgIPv6PacketInfoOpt   = unix.IPV6_RECVPKTINFO
 	cMsgIPv6PacketInfoType  = unix.IPV6_PKTINFO
+	cMsgIPv6OnlyOpt         = unix.IPV6_V6ONLY
 
 	Truncated = unix.MSG_CTRUNC // Set in the flags of a read whose control messages are truncated
 )
@@ -40,38 +37,4 @@ var (
 // cMsgLenOf returns the length of the control message with the given header, including the header.
 func cMsgLenOf(hdr *cMsgHeader) int {
 	return int(hdr.Len) //nolint:gosec // G115
-}
-
-// IsV6Only reports whether the IPV6_V6ONLY socket option is enabled.
-func IsV6Only(c syscall.RawConn) (bool, error) {
-	return rawConnGetSockOptBool(c, unix.IPPROTO_IPV6, unix.IPV6_V6ONLY)
-}
-
-// rawConnGetSockOptBool makes a platform-specific socket configuration call
-// that gets an integer option value and returns the corresponding boolean value.
-func rawConnGetSockOptBool(c syscall.RawConn, level int, opt int) (bool, error) {
-	var sVal int
-	var sErr error
-	err := c.Control(func(fd uintptr) {
-		sVal, sErr = unix.GetsockoptInt(int(fd), level, opt)
-	})
-	if err != nil {
-		return false, err
-	}
-
-	return sVal != 0, sErr
-}
-
-// rawConnEnableSockOpt makes a platform-specific socket configuration call
-// that enables an option, i.e. sets its integer value to 1.
-func rawConnEnableSockOpt(c syscall.RawConn, level int, opt int) error {
-	var sErr error
-	err := c.Control(func(fd uintptr) {
-		sErr = unix.SetsockoptInt(int(fd), level, opt, 1)
-	})
-	if err != nil {
-		return err
-	}
-
-	return sErr
 }

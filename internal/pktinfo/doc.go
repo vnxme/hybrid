@@ -38,6 +38,6 @@
 //
 // Received IPv4 packet info carries the destination address in ipi_addr, or in IP_RECVDSTADDR
 // with the index in a separate link-level address. All platforms but windows and the others
-// share posix.go for socket options, and all but the others share cmsg.go, which walks
+// share posix.go, and all but the others share cmsg.go, which sets the socket options, walks
 // control messages and marshals either IP version.
 package pktinfo

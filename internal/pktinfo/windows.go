@@ -17,7 +17,6 @@
 package pktinfo
 
 import (
-	"syscall"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -44,6 +43,7 @@ const (
 	cMsgIPv6PacketInfoLevel = windows.IPPROTO_IPV6
 	cMsgIPv6PacketInfoOpt   = windows.IPV6_PKTINFO
 	cMsgIPv6PacketInfoType  = cMsgIPv6PacketInfoOpt
+	cMsgIPv6OnlyOpt         = windows.IPV6_V6ONLY
 
 	cMsgIPv4PacketInfoSize = int(unsafe.Sizeof(cMsgIPv4PacketInfo{}))
 	cMsgIPv6PacketInfoSize = int(unsafe.Sizeof(cMsgIPv6PacketInfo{}))
@@ -65,38 +65,4 @@ func cMsgLenOf(hdr *cMsgHeader) int {
 func setPacketInfo4(info *cMsgIPv4PacketInfo, src [4]byte, idx int) {
 	info.Addr = src
 	info.Ifindex = uint32(idx) //nolint:gosec // G115
-}
-
-// IsV6Only reports whether the IPV6_V6ONLY socket option is enabled.
-func IsV6Only(c syscall.RawConn) (bool, error) {
-	return rawConnGetSockOptBool(c, windows.IPPROTO_IPV6, windows.IPV6_V6ONLY)
-}
-
-// rawConnGetSockOptBool makes a platform-specific socket configuration call
-// that gets an integer option value and returns the corresponding boolean value.
-func rawConnGetSockOptBool(c syscall.RawConn, level int, opt int) (bool, error) {
-	var sVal int
-	var sErr error
-	err := c.Control(func(fd uintptr) {
-		sVal, sErr = windows.GetsockoptInt(windows.Handle(fd), level, opt)
-	})
-	if err != nil {
-		return false, err
-	}
-
-	return sVal != 0, sErr
-}
-
-// rawConnEnableSockOpt makes a platform-specific socket configuration call
-// that enables an option, i.e. sets its integer value to 1.
-func rawConnEnableSockOpt(c syscall.RawConn, level int, opt int) error {
-	var sErr error
-	err := c.Control(func(fd uintptr) {
-		sErr = windows.SetsockoptInt(windows.Handle(fd), level, opt, 1)
-	})
-	if err != nil {
-		return err
-	}
-
-	return sErr
 }

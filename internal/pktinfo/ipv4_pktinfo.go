@@ -23,6 +23,8 @@ import (
 	"runtime"
 	"syscall"
 	"unsafe"
+
+	"github.com/vnxme/hybrid/internal/sockopt"
 )
 
 var (
@@ -77,6 +79,6 @@ func Parse(oob []byte) (dst netip.Addr, idx int, ok bool) {
 }
 
 // enable4 enables IPv4 packet info for the given raw network connection.
-func enable4(c syscall.RawConn) error {
-	return rawConnEnableSockOpt(c, cMsgIPv4PacketInfoLevel, cMsgIPv4PacketInfoOpt)
+func enable4(raw syscall.RawConn) error {
+	return sockopt.Set(raw, cMsgIPv4PacketInfoLevel, cMsgIPv4PacketInfoOpt, 1)
 }

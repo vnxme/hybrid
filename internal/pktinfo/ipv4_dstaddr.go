@@ -28,6 +28,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/unix"
+
+	"github.com/vnxme/hybrid/internal/sockopt"
 )
 
 const (
@@ -97,9 +99,9 @@ func Parse(oob []byte) (dst netip.Addr, idx int, ok bool) {
 }
 
 // enable4 enables IPv4 packet info for the given raw network connection, which takes two options.
-func enable4(c syscall.RawConn) error {
+func enable4(raw syscall.RawConn) error {
 	return errors.Join( // Either option alone leaves IPv4 packet info incomplete
-		rawConnEnableSockOpt(c, cMsgIPv4DestAddrLevel, cMsgIPv4DestAddrOpt),
-		rawConnEnableSockOpt(c, cMsgIPv4InterfaceLevel, cMsgIPv4InterfaceOpt),
+		sockopt.Set(raw, cMsgIPv4DestAddrLevel, cMsgIPv4DestAddrOpt, 1),
+		sockopt.Set(raw, cMsgIPv4InterfaceLevel, cMsgIPv4InterfaceOpt, 1),
 	)
 }
