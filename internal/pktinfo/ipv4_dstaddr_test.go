@@ -24,6 +24,13 @@ import (
 // enableCalls4 are the calls Enable makes for IPv4 packet info: IP_RECVDSTADDR, then IP_RECVIF.
 var enableCalls4 = []int{0, 1}
 
+// TestChoosesSource ensures the system is told to choose the source address for IPv6 only, as IPv4 has no index.
+func TestChoosesSource(t *testing.T) {
+	if got4, got6 := ChoosesSource(true), ChoosesSource(false); got4 || !got6 {
+		t.Errorf("ChoosesSource() = %v for IPv4, %v for IPv6, want false, true", got4, got6)
+	}
+}
+
 // TestParse4 ensures IPv4 packet info is parsed from the destination address and the link-level
 // address messages, in any order, and from a link-level address shorter than cMsgIPv4Interface,
 // as it is for an interface without a name or a hardware address.

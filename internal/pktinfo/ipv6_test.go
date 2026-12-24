@@ -120,7 +120,8 @@ func TestIsLocalIP6(t *testing.T) {
 }
 
 // TestMarshalParse6Zone ensures the zone of a local source address takes precedence over idx, whether
-// it's a name or an index, and that a local destination address is parsed with the name of its interface.
+// it's a name or an index, unless no interface has it, and that a local destination address is parsed
+// with the name of its interface.
 func TestMarshalParse6Zone(t *testing.T) {
 	ifs, err := net.Interfaces()
 	if err != nil || len(ifs) == 0 {
@@ -136,6 +137,7 @@ func TestMarshalParse6Zone(t *testing.T) {
 		{"fe80::1%" + strconv.Itoa(ifc.Index), "fe80::1%" + ifc.Name, 99, ifc.Index},
 		{"ff02::1%" + ifc.Name, "ff02::1%" + ifc.Name, 99, ifc.Index},
 		{"2001:db8::1%" + ifc.Name, "2001:db8::1", 99, 99}, // Not local, so the zone is ignored
+		{"fe80::1%no such interface", "fe80::1%" + ifc.Name, ifc.Index, ifc.Index},
 	} {
 		oob := make([]byte, BufferSize)
 		n := Marshal(oob, false, netip.MustParseAddr(test.src), test.idx)

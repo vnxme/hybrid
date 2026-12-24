@@ -39,8 +39,10 @@ func marshal6(oob []byte, src netip.Addr, idx int) int {
 	info.Ifindex = uint32(max(0, idx)) //nolint:gosec // G115
 	if src.Is6() {
 		info.Addr = src.As16()
-		if src.Zone() != "" && isLocalIP6(src) { // The zone takes precedence over idx
-			info.Ifindex = uint32(zoneCache.index(src.Zone())) //nolint:gosec // G115
+		if src.Zone() != "" && isLocalIP6(src) {
+			if zone := zoneCache.index(src.Zone()); zone != 0 { // It takes precedence over idx, unless no interface has it
+				info.Ifindex = uint32(zone) //nolint:gosec // G115
+			}
 		}
 	}
 

@@ -422,8 +422,8 @@ Notable behavior:
   address and index rather than failing.
 - **Writing.** A write without a source address and an index goes as by `WriteTo`, so that the system chooses
   both, and no control message is needed. With an index alone, the system chooses the source address on
-  the interface, except on Windows, which would send from the unspecified address: there, a write without
-  a source address always goes as by `WriteTo`.
+  the interface, except on Windows, which would send from the unspecified address, and on the BSDs and AIX
+  for IPv4, whose packet info has no index: there, a write without a source address always goes as by `WriteTo`.
 
 ## Pipes
 

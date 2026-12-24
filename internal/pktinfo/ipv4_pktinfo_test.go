@@ -18,11 +18,20 @@ package pktinfo
 
 import (
 	"net/netip"
+	"runtime"
 	"testing"
 )
 
 // enableCalls4 are the calls Enable makes for IPv4 packet info: IP_PKTINFO alone.
 var enableCalls4 = []int{0}
+
+// TestChoosesSource ensures the system is told to choose the source address for either IP version, except on Windows.
+func TestChoosesSource(t *testing.T) {
+	want := runtime.GOOS != "windows"
+	if got4, got6 := ChoosesSource(true), ChoosesSource(false); got4 != want || got6 != want {
+		t.Errorf("ChoosesSource() = %v for IPv4, %v for IPv6, want %v", got4, got6, want)
+	}
+}
 
 // TestParse4 ensures IPv4 packet info is parsed as received, i.e. with the destination address
 // in ipi_addr, also after an unrelated message and after one too short for packet info.

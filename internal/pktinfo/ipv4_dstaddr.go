@@ -53,6 +53,13 @@ var (
 	cMsgIPv4InterfacePayload = cMsgHeaderSpace + cMsgAlignOf(cMsgIPv4InterfaceSize)
 )
 
+// ChoosesSource reports whether the system chooses the source address of a packet whose packet info, for IPv4 if v4
+// is set, or for IPv6 otherwise, carries an interface index, but no source address. For IPv4, there is no index
+// to carry, and an unspecified source address may be refused, e.g. by FreeBSD with EINVAL.
+func ChoosesSource(v4 bool) bool {
+	return !v4
+}
+
 // marshal4 writes an IPv4 source address control message into the given OOB buffer,
 // and returns the number of bytes written. It panics if the buffer is too short.
 func marshal4(oob []byte, src netip.Addr, _ int) int {

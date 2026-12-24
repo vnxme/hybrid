@@ -20,6 +20,7 @@ package pktinfo
 
 import (
 	"net/netip"
+	"runtime"
 	"syscall"
 	"unsafe"
 )
@@ -31,6 +32,13 @@ var (
 	cMsgIPv4PacketInfoLen     = cMsgHeaderSpace + cMsgIPv4PacketInfoSize
 	cMsgIPv4PacketInfoPayload = cMsgHeaderSpace + cMsgAlignOf(cMsgIPv4PacketInfoSize)
 )
+
+// ChoosesSource reports whether the system chooses the source address of a packet whose packet info, for IPv4 if v4
+// is set, or for IPv6 otherwise, carries an interface index, but no source address. Windows doesn't: it sends
+// such a packet from the unspecified address, i.e. from 0.0.0.0 or ::.
+func ChoosesSource(bool) bool {
+	return runtime.GOOS != "windows"
+}
 
 // marshal4 writes an IPv4 packet info control message into the given OOB buffer,
 // and returns the number of bytes written. It panics if the buffer is too short.

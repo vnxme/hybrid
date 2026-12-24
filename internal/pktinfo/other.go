@@ -25,12 +25,16 @@ import (
 )
 
 const (
-	BufferSize    = 0 // There is no packet info to hold
-	ChoosesSource = true
-	Truncated     = 0
+	BufferSize = 0 // There is no packet info to hold
+	Truncated  = 0
 )
 
 var errPacketInfoUnsupported = fmt.Errorf("hybrid: packet info on %s/%s: %w", runtime.GOOS, runtime.GOARCH, errors.ErrUnsupported)
+
+// ChoosesSource returns false, as this platform has no packet info to choose a source address for.
+func ChoosesSource(v4 bool) bool {
+	return false
+}
 
 // Marshal writes nothing, as this platform has no packet info.
 func Marshal(oob []byte, v4 bool, src netip.Addr, idx int) int {

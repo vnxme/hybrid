@@ -33,7 +33,8 @@
 //	aix                                  IP_RECVDSTADDR, IP_RECVINTERFACE  IP_SENDSRCADDR, no index     aix.go, ipv4_dstaddr.go
 //	others, e.g. js, plan9, wasip1       unsupported                                                    other.go
 //
-// (*) Windows sends packet info without a source address from 0.0.0.0 or ::, see [ChoosesSource].
+// (*) Windows sends packet info without a source address from 0.0.0.0 or ::. So there, and for IPv4 where packet info
+// has no index, a packet without a source address is to be sent without packet info, see [ChoosesSource].
 //
 // Received IPv4 packet info carries the destination address in ipi_addr, or in IP_RECVDSTADDR
 // with the index in a separate link-level address. All platforms but windows and the others

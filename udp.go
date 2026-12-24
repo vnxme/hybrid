@@ -55,7 +55,8 @@ import (
 // Writing. A write without a source address and an index goes as by WriteTo, so that the system chooses both,
 // and no control message is needed. Otherwise, it marshals packet info into a pooled buffer, and with an index
 // alone, the system chooses the source address on the interface, except on Windows, which would send from
-// the unspecified address: there, a write without a source address always goes as by WriteTo.
+// the unspecified address, and on the BSDs and AIX for IPv4, whose packet info has no index: there, a write without
+// a source address always goes as by WriteTo.
 //
 // Unwrapping. Unwrap returns the UDPConn as given, with packet info still enabled on its socket: reads that don't
 // ask for control messages, e.g. ReadFrom, ignore it.
@@ -235,11 +236,11 @@ func (u *packetInfoUDPConn) WriteToFromUDP(b []byte, dst, src *net.UDPAddr, idx 
 
 // WriteToFromUDPAddrPort calls a platform-specific packet info marshaler to fill a pooled control
 // message buffer before it proceeds to [net.UDPConn.WriteMsgUDPAddrPort], or, if src is invalid and idx
-// is zero, it calls [net.UDPConn.WriteToUDPAddrPort]. On Windows, it ignores idx if src is invalid, as the system
-// doesn't choose a source address for packet info. It fails with [syscall.EINVAL] if idx is negative
-// or above [math.MaxInt32], the largest index every platform has room for, if dst isn't of an IP version
-// the socket accepts, or if src is valid but not of the same IP version as dst. Mapped IPv4 addresses
-// count as IPv4 ones.
+// is zero, it calls [net.UDPConn.WriteToUDPAddrPort]. On Windows, and on the BSDs and AIX for IPv4,
+// it ignores idx if src is invalid, as the system doesn't choose a source address for packet info there. It fails
+// with [syscall.EINVAL] if idx is negative or above [math.MaxInt32], the largest index every platform has room for,
+// if dst isn't of an IP version the socket accepts, or if src is valid but not of the same IP version as dst.
+// Mapped IPv4 addresses count as IPv4 ones.
 func (u *packetInfoUDPConn) WriteToFromUDPAddrPort(b []byte, dst, src netip.AddrPort, idx int) (n int, err error) {
 	// Require dst of an IP version the socket accepts, and src, if any, of the same IP version
 	srcIP := src.Addr().Unmap()
@@ -251,8 +252,8 @@ func (u *packetInfoUDPConn) WriteToFromUDPAddrPort(b []byte, dst, src netip.Addr
 	}
 
 	// Without src, let the system choose it, and the interface too, unless idx is set and the system
-	// chooses a source address for packet info without one, which Windows doesn't
-	if !src.IsValid() && (idx == 0 || !pktinfo.ChoosesSource) {
+	// chooses a source address for packet info without one, which Windows doesn't, nor the BSDs and AIX for IPv4
+	if !src.IsValid() && (idx == 0 || !pktinfo.ChoosesSource(is4)) {
 		return u.WriteToUDPAddrPort(b, dst)
 	}
 
