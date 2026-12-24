@@ -18,11 +18,12 @@ package pktinfo
 
 import (
 	"errors"
+	"net/netip"
 	"testing"
 )
 
-// TestUnsupported ensures enabling packet info and reading IPV6_V6ONLY fail with errors.ErrUnsupported
-// on platforms without packet info.
+// TestUnsupported ensures enabling packet info and reading IPV6_V6ONLY fail with errors.ErrUnsupported,
+// and marshaling and parsing do nothing, on platforms without packet info.
 func TestUnsupported(t *testing.T) {
 	for _, only := range []struct{ v4, v6 bool }{{false, false}, {true, false}, {false, true}} {
 		if err := Enable(nil, only.v4, only.v6); !errors.Is(err, errors.ErrUnsupported) {
@@ -31,5 +32,13 @@ func TestUnsupported(t *testing.T) {
 	}
 	if _, err := IsV6Only(nil); !errors.Is(err, errors.ErrUnsupported) {
 		t.Errorf("IsV6Only(nil) = _, %v, want errors.ErrUnsupported", err)
+	}
+	for _, v4 := range []bool{true, false} {
+		if n := Marshal(nil, v4, netip.IPv6Loopback(), 1); n != 0 || ChoosesSource(v4) {
+			t.Errorf("Marshal(v4 %v) = %d, ChoosesSource() = %v, want 0, false", v4, n, ChoosesSource(v4))
+		}
+	}
+	if dst, idx, ok := Parse(make([]byte, 64)); dst.IsValid() || idx != 0 || ok {
+		t.Errorf("Parse() = %v, %d, %v, want nothing", dst, idx, ok)
 	}
 }

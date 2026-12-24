@@ -30,27 +30,6 @@ import (
 	"unsafe"
 )
 
-func BenchmarkControlMessageAlignOf(b *testing.B) {
-	b.Run("Decent", func(b *testing.B) {
-		f := cMsgAlignOf
-		for i := 0; i < b.N; i++ {
-			_ = f(i)
-		}
-	})
-
-	// This alternative is slightly faster (by 0.01-0.05 ns/op)
-	b.Run("Faster", func(b *testing.B) {
-		x := cMsgAlign - 1
-		y := ^x
-		f := func(n int) int {
-			return (n + x) & y
-		}
-		for i := 0; i < b.N; i++ {
-			_ = f(i)
-		}
-	})
-}
-
 // TestMarshalSize ensures Marshal fits in BufferSize bytes and clears the bytes it skips, e.g. padding,
 // and that it panics before writing anything into a buffer too short for the message.
 func TestMarshalSize(t *testing.T) {

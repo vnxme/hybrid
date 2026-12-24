@@ -25,33 +25,37 @@ import (
 )
 
 const (
-	BufferSize = 0 // There is no packet info to hold
-	Truncated  = 0
+	// BufferSize is zero, as this platform has no packet info to hold.
+	BufferSize = 0
+
+	// Truncated is zero, as this platform reads no control messages to truncate.
+	Truncated = 0
 )
 
-var errPacketInfoUnsupported = fmt.Errorf("hybrid: packet info on %s/%s: %w", runtime.GOOS, runtime.GOARCH, errors.ErrUnsupported)
+// errUnsupported is returned by Enable and IsV6Only, as this platform has no packet info.
+var errUnsupported = fmt.Errorf("hybrid: packet info on %s: %w", runtime.GOOS, errors.ErrUnsupported)
 
 // ChoosesSource returns false, as this platform has no packet info to choose a source address for.
-func ChoosesSource(v4 bool) bool {
+func ChoosesSource(bool) bool {
 	return false
 }
 
 // Marshal writes nothing, as this platform has no packet info.
-func Marshal(oob []byte, v4 bool, src netip.Addr, idx int) int {
+func Marshal([]byte, bool, netip.Addr, int) int {
 	return 0
 }
 
 // Parse finds nothing, as this platform has no packet info.
-func Parse(oob []byte) (dst netip.Addr, idx int, ok bool) {
-	return
+func Parse([]byte) (netip.Addr, int, bool) {
+	return netip.Addr{}, 0, false
 }
 
 // Enable fails with [errors.ErrUnsupported], as this platform has no packet info.
-func Enable(c syscall.RawConn, v4Only, v6Only bool) error {
-	return errPacketInfoUnsupported
+func Enable(syscall.RawConn, bool, bool) error {
+	return errUnsupported
 }
 
 // IsV6Only fails with [errors.ErrUnsupported], as this platform has no packet info.
-func IsV6Only(c syscall.RawConn) (bool, error) {
-	return false, errPacketInfoUnsupported
+func IsV6Only(syscall.RawConn) (bool, error) {
+	return false, errUnsupported
 }

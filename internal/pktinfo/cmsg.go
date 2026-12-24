@@ -89,8 +89,8 @@ func cMsgAlignOf(n int) int {
 }
 
 // cMsgs returns an iterator over the control messages in the given OOB buffer, yielding the header
-// and the data of each. Like [unix.ParseSocketControlMessage], it stops at a message longer than
-// the rest of the buffer, and it accepts the last message without padding.
+// and the data of each. It stops at a malformed message, e.g. one longer than the rest of the buffer,
+// and it accepts the last message without padding.
 func cMsgs(oob []byte) iter.Seq2[*cMsgHeader, []byte] {
 	return func(yield func(*cMsgHeader, []byte) bool) {
 		for b := oob; len(b) >= cMsgHeaderSpace; {
