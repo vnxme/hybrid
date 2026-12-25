@@ -33,6 +33,33 @@ func TestChoosesSource(t *testing.T) {
 	}
 }
 
+// TestMarshal4Index ensures IPv4 packet info carries the interface index, but not along with a source address
+// on darwin, which would ignore the address then. Parse reads the index back, as it has the same field either way.
+func TestMarshal4Index(t *testing.T) {
+	withSrc := 7
+	if runtime.GOOS == "darwin" || runtime.GOOS == "ios" {
+		withSrc = 0
+	}
+	tests := []struct {
+		name string
+		src  netip.Addr
+		want int
+	}{
+		{"NoSource", netip.Addr{}, 7},
+		{"UnspecifiedSource", netip.IPv4Unspecified(), 7},
+		{"Source", netip.MustParseAddr("10.1.2.3"), withSrc},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			oob := make([]byte, BufferSize)
+			n := Marshal(oob, true, test.src, 7)
+			if _, idx, ok := Parse(oob[:n]); idx != test.want || !ok {
+				t.Errorf("Parse() of Marshal(%s, 7) = index %d, %v, want %d, true", test.src, idx, ok, test.want)
+			}
+		})
+	}
+}
+
 // TestParse4 ensures IPv4 packet info is parsed as received, i.e. with the destination address
 // in ipi_addr, also after an unrelated message and after one too short for packet info.
 func TestParse4(t *testing.T) {

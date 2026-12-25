@@ -18,7 +18,11 @@
 
 package pktinfo
 
-import "golang.org/x/sys/unix"
+import (
+	"runtime"
+
+	"golang.org/x/sys/unix"
+)
 
 type (
 	cMsgIPv4PacketInfo = unix.Inet4Pktinfo
@@ -34,8 +38,14 @@ const (
 	cMsgIPv6PacketInfoSize = unix.SizeofInet6Pktinfo
 )
 
-// setPacketInfo4 fills IPv4 packet info for sending from src through the interface idx.
+// setPacketInfo4 fills IPv4 packet info for sending from src through the interface idx. On darwin, it leaves idx out
+// unless src is unspecified, as the system ignores ipi_spec_dst given an index, and chooses an address
+// of the interface itself, maybe another one: see udp_check_pktinfo in bsd/netinet/udp_usrreq.c of XNU.
+// The packet goes through the interface of the route then.
 func setPacketInfo4(info *cMsgIPv4PacketInfo, src [4]byte, idx int) {
 	info.Spec_dst = src
+	if (runtime.GOOS == "darwin" || runtime.GOOS == "ios") && src != [4]byte{} {
+		return
+	}
 	info.Ifindex = uint32(idx) //nolint:gosec // G115
 }

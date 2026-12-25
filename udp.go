@@ -56,7 +56,8 @@ import (
 // and no control message is needed. Otherwise, it marshals packet info into a pooled buffer, and with an index
 // alone, the system chooses the source address on the interface, except on Windows, which would send from
 // the unspecified address, and on the BSDs and AIX for IPv4, whose packet info has no index: there, a write without
-// a source address always goes as by WriteTo.
+// a source address always goes as by WriteTo. macOS does the reverse for IPv4: given both, it would ignore the source
+// address, so the index is left out there, and the packet goes through the interface of the route.
 //
 // Unwrapping. Unwrap returns the UDPConn as given, with packet info still enabled on its socket: reads that don't
 // ask for control messages, e.g. ReadFrom, ignore it.
@@ -237,7 +238,8 @@ func (u *packetInfoUDPConn) WriteToFromUDP(b []byte, dst, src *net.UDPAddr, idx 
 // WriteToFromUDPAddrPort calls a platform-specific packet info marshaler to fill a pooled control
 // message buffer before it proceeds to [net.UDPConn.WriteMsgUDPAddrPort], or, if src is invalid and idx
 // is zero, it calls [net.UDPConn.WriteToUDPAddrPort]. On Windows, and on the BSDs and AIX for IPv4,
-// it ignores idx if src is invalid, as the system doesn't choose a source address for packet info there. It fails
+// it ignores idx if src is invalid, as the system doesn't choose a source address for packet info there. On macOS,
+// it ignores idx for IPv4 if src is valid, as the system would ignore src otherwise. It fails
 // with [syscall.EINVAL] if idx is negative or above [math.MaxInt32], the largest index every platform has room for,
 // if dst isn't of an IP version the socket accepts, or if src is valid but not of the same IP version as dst.
 // Mapped IPv4 addresses count as IPv4 ones.

@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
+      - name: Add a second IPv4 address to an interface, for the tests of packet info to reply from either
+        if: runner.os == 'macOS' # Linux and Windows pick a source address along with an interface index
+        run: sudo ifconfig lo0 alias 127.0.0.2 netmask 255.255.255.255
       - name: Test
         if: runner.os != 'Windows'
         run: go test -race -count=1 -covermode=atomic -coverpkg=./... -coverprofile=coverage.out ./...

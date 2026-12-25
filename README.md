@@ -655,7 +655,8 @@ UDP sockets aren't available on `js`, `plan9` and `wasip1`. Packet info is suppo
 | Platforms                                 | IPv4 packet info turned on with      | IPv4 sent from                   |
 |-------------------------------------------|--------------------------------------|----------------------------------|
 | linux                                     | `IP_PKTINFO`                         | `ipi_spec_dst`, with an index    |
-| darwin, illumos, solaris                  | `IP_RECVPKTINFO`                     | `ipi_spec_dst`, with an index    |
+| darwin                                    | `IP_RECVPKTINFO`                     | `ipi_spec_dst`, or an index (†)  |
+| illumos, solaris                          | `IP_RECVPKTINFO`                     | `ipi_spec_dst`, with an index    |
 | zos                                       | `IP_RECVPKTINFO`                     | `ipi_addr`, with an index        |
 | windows                                   | `IP_PKTINFO`                         | `ipi_addr`, with an index (*)    |
 | dragonfly, freebsd, netbsd, openbsd       | `IP_RECVDSTADDR`, `IP_RECVIF`        | `IP_SENDSRCADDR`, no index       |
@@ -664,6 +665,9 @@ UDP sockets aren't available on `js`, `plan9` and `wasip1`. Packet info is suppo
 
 (*) Windows sends packet info without a source address from `0.0.0.0` or `::`, so a write without a source
 address goes as by `WriteTo` there.
+
+(†) macOS ignores the source address of IPv4 packet info with an index, so a write with both goes from the source
+address through the interface of the route there.
 
 IPv6 packet info is the same everywhere: `IPV6_RECVPKTINFO` turns on `IPV6_PKTINFO` messages carrying
 `in6_pktinfo`. Where packet info isn't supported, `PacketInfoUDPConn` fails with an error wrapping

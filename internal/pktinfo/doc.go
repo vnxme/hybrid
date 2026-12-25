@@ -26,7 +26,8 @@
 //
 //	Platforms                            Turned on with                    Sent from                    Files
 //	linux                                IP_PKTINFO                        ipi_spec_dst, with an index  linux.go, ipv4_pktinfo.go
-//	darwin, illumos, solaris             IP_RECVPKTINFO                    ipi_spec_dst, with an index  darwin.go, ipv4_pktinfo.go
+//	darwin                               IP_RECVPKTINFO                    ipi_spec_dst or index (†)    darwin.go, ipv4_pktinfo.go
+//	illumos, solaris                     IP_RECVPKTINFO                    ipi_spec_dst, with an index  darwin.go, ipv4_pktinfo.go
 //	zos                                  IP_RECVPKTINFO                    ipi_addr, with an index      zos.go, ipv4_pktinfo.go
 //	windows                              IP_PKTINFO                        ipi_addr, with an index (*)  windows.go, ipv4_pktinfo.go
 //	dragonfly, freebsd, netbsd, openbsd  IP_RECVDSTADDR, IP_RECVIF         IP_SENDSRCADDR, no index     bsd.go, ipv4_dstaddr.go
@@ -35,6 +36,9 @@
 //
 // (*) Windows sends packet info without a source address from 0.0.0.0 or ::. So there, and for IPv4 where packet info
 // has no index, a packet without a source address is to be sent without packet info, see [ChoosesSource].
+//
+// (†) macOS ignores the source address of IPv4 packet info with an index, so [Marshal] leaves the index out there
+// if it's given both.
 //
 // Received IPv4 packet info carries the destination address in ipi_addr, or in IP_RECVDSTADDR
 // with the index in a separate link-level address. All platforms but windows and the others
